@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculadora de Propinas</title>
+<style>
+  :root{--p:#5B3FB5;--pl:#F0EBFF;--d:#1A1A1A;--g:#6B6B6B;--b:#E0DAF0;}
+  *{box-sizing:border-box;}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#F7F6FB;color:var(--d);margin:0;padding:24px;display:flex;justify-content:center;}
+  .card{background:#fff;border:1px solid var(--b);border-radius:16px;max-width:420px;width:100%;padding:32px;box-shadow:0 4px 24px rgba(91,63,181,.06);}
+  .badge{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.5px;color:var(--p);background:var(--pl);padding:4px 10px;border-radius:20px;margin-bottom:14px;}
+  h1{font-size:22px;margin:0 0 24px;}
+  label{display:block;font-size:13px;font-weight:600;margin:16px 0 6px;}
+  input{width:100%;padding:11px 12px;border:1px solid var(--b);border-radius:10px;font-size:15px;outline:none;}
+  input:focus{border-color:var(--p);}
+  .tips{display:flex;gap:8px;margin-top:8px;}
+  .tips button{flex:1;padding:9px 0;border:1px solid var(--b);background:#fff;border-radius:9px;font-size:14px;cursor:pointer;}
+  .tips button.on{background:var(--p);color:#fff;border-color:var(--p);}
+  .result{margin-top:26px;background:var(--pl);border-radius:12px;padding:20px;text-align:center;}
+  .result .label{font-size:13px;color:var(--g);}
+  .result .amount{font-size:32px;font-weight:700;color:var(--p);margin-top:4px;}
+  .result .detail{font-size:12px;color:var(--g);margin-top:8px;}
+</style>
+</head>
+<body>
+<div class="card">
+  <span class="badge">TRUE-SEC · DEMO FASE 0</span>
+  <h1>Calculadora de Propinas</h1>
+
+  <label for="cuenta">Monto de la cuenta ($)</label>
+  <input id="cuenta" type="number" min="0" value="100" />
+
+  <label>Propina</label>
+  <div class="tips" id="tips">
+    <button data-t="10">10%</button>
+    <button data-t="15" class="on">15%</button>
+    <button data-t="18">18%</button>
+    <button data-t="20">20%</button>
+  </div>
+
+  <label for="personas">Dividir entre (personas)</label>
+  <input id="personas" type="number" min="1" value="1" />
+
+  <div class="result">
+    <div class="label">Total por persona</div>
+    <div class="amount" id="total">$0</div>
+    <div class="detail" id="detalle"></div>
+  </div>
+</div>
+<script>
+  const $=(id)=>document.getElementById(id);
+  let tip=15;
+  function calc(){
+    const cuenta=Math.max(0,parseFloat($("cuenta").value)||0);
+    const personas=Math.max(1,parseInt($("personas").value)||1);
+    const propina=cuenta*tip/100;
+    const total=(cuenta+propina)/personas;
+    $("total").textContent="$"+total.toLocaleString("en-US",{maximumFractionDigits:2});
+    $("detalle").textContent="Propina "+tip+"% ($"+propina.toFixed(2)+")"+(personas>1?" · "+personas+" personas":"");
+  }
+  $("tips").addEventListener("click",(e)=>{
+    if(e.target.tagName!=="BUTTON")return;
+    [...$("tips").children].forEach(b=>b.classList.remove("on"));
+    e.target.classList.add("on");
+    tip=parseFloat(e.target.dataset.t);
+    calc();
+  });
+  ["cuenta","personas"].forEach(id=>$(id).addEventListener("input",calc));
+  calc();
+</script>
+</body>
+</html>
